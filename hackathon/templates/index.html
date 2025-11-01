@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart - Agriculture Management Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🌾 AgriSmart</div>
+            <ul class="nav-menu">
+                <li><a href="#weather">Weather</a></li>
+                <li><a href="#disease">Crop Disease</a></li>
+                <li><a href="#fertilizer">Fertilizer</a></li>
+                <li><a href="#schedule">Schedule</a></li>
+                <li><a href="#rotation">Rotation</a></li>
+                <li><a href="#calculator">Calculator</a></li>
+                <li><a href="#prices">Prices</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Weather Section (Top) -->
+    <section id="weather" class="weather-section">
+        <div class="container">
+            <h1 class="section-title">🌤️ Weather Forecast</h1>
+            <div class="weather-search">
+                <input type="text" id="city-input" placeholder="Enter city name (e.g., Hyderabad)" value="Hyderabad">
+                <button onclick="getWeather()" class="btn-primary">Get Weather</button>
+            </div>
+            <div id="weather-content" class="weather-content">
+                <div class="weather-card">
+                    <p class="loading">Loading weather data...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Disease Detection Section (Below Weather) -->
+    <section id="disease" class="disease-section">
+        <div class="container">
+            <h2 class="section-title">🔬 Crop Disease Detection</h2>
+            <div class="disease-container">
+                <div class="camera-box">
+                    <video id="video" autoplay playsinline style="display: none;"></video>
+                    <canvas id="canvas" style="display: none;"></canvas>
+                    <div id="camera-placeholder" class="camera-placeholder">
+                        <div class="camera-icon">📷</div>
+                        <p>Camera preview will appear here</p>
+                    </div>
+                    <div class="camera-controls">
+                        <button onclick="startCamera()" class="btn-primary">📹 Start Camera</button>
+                        <button onclick="captureImage()" class="btn-secondary">📸 Capture & Analyze</button>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                        <button onclick="document.getElementById('file-input').click()" class="btn-secondary">📁 Upload Image</button>
+                    </div>
+                    <div id="disease-result" class="result-box"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Fertilizer Prediction -->
+    <section id="fertilizer" class="fertilizer-section">
+        <div class="container">
+            <h2 class="section-title">🌿 Fertilizer Recommendation</h2>
+            
+            <!-- Report-Based Recommendation Section -->
+            <div class="report-based-section">
+                <h3>📊 Report-Based Analysis (Recommended)</h3>
+                <p class="section-description">Upload your soil analysis report for accurate, data-driven recommendations based on crop-specific standards.</p>
+                <div class="report-form-container">
+                    <form id="report-fertilizer-form" class="report-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Crop Name</label>
+                                <input type="text" id="report-crop-name" required placeholder="e.g., Rice, Wheat, Maize">
+                            </div>
+                            <div class="form-group">
+                                <label>Soil Analysis Report</label>
+                                <label for="soil-report-file" class="file-upload-label">
+                                    <span class="upload-icon">📄</span>
+                                    <span id="file-name-display">Choose PDF or Text file</span>
+                                </label>
+                                <input type="file" id="soil-report-file" accept=".pdf,.txt,.text" style="display: none;" onchange="handleReportFileSelect(event)">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary">Analyze Report & Get Recommendation</button>
+                    </form>
+                </div>
+                <div id="report-analysis-result" class="result-box"></div>
+            </div>
+            
+            <div class="form-container">
+                <!-- Quick Input Options -->
+                <div class="quick-input-section">
+                    <h3>📄 Quick Input Options</h3>
+                    <div class="quick-input-buttons">
+                        <div class="upload-option">
+                            <label for="soil-report-pdf" class="upload-label">
+                                <span class="upload-icon">📄</span>
+                                <span>Upload Soil Report PDF</span>
+                            </label>
+                            <input type="file" id="soil-report-pdf" accept=".pdf" style="display: none;" onchange="handleSoilReportUpload(event)">
+                            <p class="upload-hint">Auto-fills N, P, K, Crop, Soil Type</p>
+                        </div>
+                        <div class="upload-option">
+                            <label for="soil-image-upload" class="upload-label">
+                                <span class="upload-icon">📷</span>
+                                <span>Upload Soil Image</span>
+                            </label>
+                            <input type="file" id="soil-image-upload" accept="image/*" style="display: none;" onchange="handleSoilImageUpload(event)">
+                            <button onclick="captureSoilImage()" class="btn-secondary" style="margin-top: 10px;">📸 Capture Soil Image</button>
+                            <p class="upload-hint">Auto-detects soil type</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="fertilizer-form" class="fertilizer-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Crop Name</label>
+                            <input type="text" id="crop-name" required placeholder="e.g., Rice, Wheat">
+                        </div>
+                        <div class="form-group">
+                            <label>Soil Type</label>
+                            <select id="soil-type" required>
+                                <option value="">Select or detect from image</option>
+                                <option value="Sandy">Sandy</option>
+                                <option value="Loamy">Loamy</option>
+                                <option value="Clayey">Clayey</option>
+                                <option value="Black">Black</option>
+                                <option value="Red">Red</option>
+                            </select>
+                            <div id="soil-detection-result" class="soil-result-indicator"></div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nitrogen (N)</label>
+                            <input type="number" id="nitrogen" required min="0" max="150">
+                        </div>
+                        <div class="form-group">
+                            <label>Phosphorus (P)</label>
+                            <input type="number" id="phosphorus" required min="0" max="150">
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (K)</label>
+                            <input type="number" id="potassium" required min="0" max="150">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Temperature (°C)</label>
+                            <input type="number" id="temperature" required step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label>Humidity (%)</label>
+                            <input type="number" id="humidity" required min="0" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Rainfall (mm)</label>
+                            <input type="number" id="rainfall" required min="0" step="0.1">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Get Recommendation</button>
+                </form>
+                <div id="pdf-extraction-status" class="extraction-status"></div>
+                <div id="fertilizer-result" class="result-box"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Schedule -->
+    <section id="schedule" class="schedule-section">
+        <div class="container">
+            <h2 class="section-title">📅 Crop Schedule & Alerts</h2>
+            <div class="schedule-container">
+                <div class="schedule-search">
+                    <input type="text" id="schedule-crop" placeholder="Enter crop name (e.g., Rice, Wheat)" value="Rice">
+                    <button onclick="getCropSchedule()" class="btn-primary">Get Schedule</button>
+                </div>
+                <div id="schedule-result" class="schedule-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crop Rotation -->
+    <section id="rotation" class="rotation-section">
+        <div class="container">
+            <h2 class="section-title">🔄 Crop Rotation Guide (India)</h2>
+            <div id="rotation-content" class="rotation-grid"></div>
+        </div>
+    </section>
+
+    <!-- Profit/Loss Calculator -->
+    <section id="calculator" class="calculator-section">
+        <div class="container">
+            <h2 class="section-title">💰 Profit/Loss Calculator</h2>
+            <div class="calculator-container">
+                <div class="calc-form">
+                    <h3>Inputs</h3>
+                    <div class="form-group">
+                        <label>Crop Yield (Quintal)</label>
+                        <input type="number" id="yield" step="0.01" placeholder="Enter yield">
+                    </div>
+                    <div class="form-group">
+                        <label>Price per Quintal (₹)</label>
+                        <input type="number" id="price-per-quintal" step="0.01" placeholder="Enter price">
+                    </div>
+                    <h3>Costs</h3>
+                    <div class="form-group">
+                        <label>Land Preparation (₹)</label>
+                        <input type="number" id="land-prep" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Seeds (₹)</label>
+                        <input type="number" id="seeds" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Fertilizers (₹)</label>
+                        <input type="number" id="fertilizers-cost" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Pesticides (₹)</label>
+                        <input type="number" id="pesticides" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Irrigation (₹)</label>
+                        <input type="number" id="irrigation" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Labor (₹)</label>
+                        <input type="number" id="labor" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Machinery (₹)</label>
+                        <input type="number" id="machinery" step="0.01" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Other Costs (₹)</label>
+                        <input type="number" id="other-costs" step="0.01" placeholder="0">
+                    </div>
+                    <button onclick="calculateProfitLoss()" class="btn-primary">Calculate</button>
+                </div>
+                <div id="calculator-result" class="calc-result"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Paddy Prices -->
+    <section id="prices" class="prices-section">
+        <div class="container">
+            <h2 class="section-title">💵 Paddy Prices Across India</h2>
+            <div id="prices-content" class="prices-grid"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 AgriSmart - Empowering Farmers with Technology</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
+
